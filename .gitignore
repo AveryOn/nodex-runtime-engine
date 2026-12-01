@@ -26,4 +26,4 @@ pnpm-debug.log*
 *.sqlite
 
 project-snapshot.md
-*mock.txt
+*.mock.*
