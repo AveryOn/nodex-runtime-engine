@@ -10,3 +10,13 @@ export interface Order {
   createdAt: number;
   status: 'completed' | 'cancelled' | 'pending';
 }
+
+export interface Analytics {
+  completedOrders: number;
+  revenue: number;
+  profit: number;
+  categories: Record<number, number>;
+  customers: Record<number, number>;
+  products: Record<number, number>;
+  dailySales: Record<string, number>;
+}

@@ -9,3 +9,110 @@
   HTTP Сервер который реализует серверный обработчики сервиса заказов
 
 */
+
+
+import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
+
+import { Executor } from './executor.mjs';
+import { Metrics } from './metrics.mjs';
+import type { Order } from './types';
+
+async function main() {
+  const startupTime = performance.now();
+
+  const port = Number(process.env.PORT ?? 3000);
+  const mode = process.env.EXECUTION_MODE ?? 'main';
+  const workerCount = Number(process.env.WORKER_COUNT ?? 4);
+
+  if (mode !== 'main' && mode !== 'worker') {
+    throw new Error('Invalid EXECUTION_MODE');
+  }
+
+  if (!Number.isInteger(workerCount) || workerCount < 1) {
+    throw new Error('Invalid WORKER_COUNT');
+  }
+
+  const orders: Order[] = JSON.parse(
+    readFileSync('./data/orders.mock.json', 'utf8'),
+  );
+
+  const executor = new Executor(
+    orders,
+    mode,
+    workerCount,
+  );
+
+  await executor.initialize();
+
+  const metrics = new Metrics();
+
+  const server = createServer(async (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+
+    switch (req.url) {
+      case '/health':
+        res.end(JSON.stringify({ status: 'ok' }));
+        break;
+
+      case '/metrics':
+        res.end(JSON.stringify(metrics.collect()));
+        break;
+
+      case '/analytics':
+        try {
+          const result = await executor.execute();
+
+          console.log({
+            mode: result.mode,
+            computationTimes: result.computationTimes,
+            mergeTime: result.mergeTime,
+            totalExecutionTime: result.totalExecutionTime,
+          });
+
+          res.end(JSON.stringify(result));
+        } catch (error) {
+          res.statusCode =
+            error instanceof Error &&
+            error.message === 'Executor is busy'
+              ? 503
+              : 500;
+
+          res.end(JSON.stringify({
+            error: String(error),
+          }));
+        }
+        break;
+
+      default:
+        res.statusCode = 404;
+        res.end();
+    }
+  });
+
+  server.listen(port, () => {
+    console.log({
+      port,
+      mode,
+      workerCount: mode === 'worker' ? workerCount : 0,
+      orders: orders.length,
+      startupTime: performance.now() - startupTime,
+    });
+  });
+
+  async function shutdown() {
+    server.close(async () => {
+      metrics.close();
+      await executor.close();
+    });
+  }
+
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exit(1);
+});
