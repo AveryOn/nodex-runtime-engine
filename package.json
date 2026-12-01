@@ -10,7 +10,8 @@
     "tasks:complete": "node scripts/complete-task.mjs",
     "execute": "node scripts/execute-task.mjs",
     "format": "prettier --write \"**/*.md\"",
-    "snapshot": "python3 ./scripts/snapshot.py"
+    "snapshot": "python3 ./scripts/snapshot.py",
+    "git-push:main": "./scripts/git-push.main.sh"
   },
   "repository": {
     "type": "git",
