@@ -3,7 +3,6 @@ import * as path from 'node:path';
 
 // console.log("001_nodejs_runtime_environment");
 
-
 (async () => {
   const mockFilePath = path.join(import.meta.dirname, 'data.mock.txt')
 

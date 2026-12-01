@@ -1,3 +1,4 @@
 [
-  "001_nodejs_runtime_environment"
+  "001_nodejs_runtime_environment",
+  "030_worker_threads"
 ]
