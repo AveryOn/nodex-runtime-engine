@@ -26,6 +26,9 @@
   },
   "homepage": "https://github.com/AveryOn/nodex-runtime-engine#readme",
   "devDependencies": {
-    "prettier": "^3.8.4"
+    "@types/node": "^26.6.11",
+    "prettier": "^3.8.4",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   }
 }
