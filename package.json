@@ -9,7 +9,8 @@
     "tasks:sync": "node scripts/sync-tasks.mjs",
     "tasks:complete": "node scripts/complete-task.mjs",
     "execute": "node scripts/execute-task.mjs",
-    "format": "prettier --write \"**/*.md\""
+    "format": "prettier --write \"**/*.md\"",
+    "snapshot": "python3 ./scripts/snapshot.py"
   },
   "repository": {
     "type": "git",
