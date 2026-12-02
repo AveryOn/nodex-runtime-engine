@@ -1,4 +1,5 @@
 import { writeFileSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
 import type { Order } from './types.ts';
 
 if (!process.env.ORDERS_COUNT) {
@@ -24,6 +25,9 @@ function randomInt(min: number, max: number): number {
 const orders: Order[] = [];
 const startDate = Date.UTC(2026, 0, 1);
 
+
+const startTime = performance.now()
+
 for (let i = 0; i < count; i++) {
   const cost = randomInt(100, 100_000);
 
@@ -46,3 +50,7 @@ writeFileSync(
 );
 
 console.log(`Generated ${orders.length} orders`);
+console.table([{
+  rows_count: orders.length,
+  time: performance.now() - startTime,
+} ])
