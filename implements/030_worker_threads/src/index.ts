@@ -7,7 +7,6 @@
 
 /*
   HTTP Сервер который реализует серверный обработчики сервиса заказов
-
 */
 
 
@@ -22,9 +21,17 @@ import type { Order } from './types';
 async function main() {
   const startupTime = performance.now();
 
-  const port = Number(process.env.PORT ?? 3000);
-  const mode = process.env.EXECUTION_MODE ?? 'main';
-  const workerCount = Number(process.env.WORKER_COUNT ?? 4);
+  if(
+       typeof process.env.PORT === 'undefined'
+    || typeof process.env.EXECUTION_MODE === 'undefined'
+    || typeof process.env.WORKER_COUNT === 'undefined'
+  ) {
+    throw new Error('Check env file!')
+  }
+
+  const port = Number(process.env.PORT);
+  const mode = process.env.EXECUTION_MODE;
+  const workerCount = Number(process.env.WORKER_COUNT);
 
   if (mode !== 'main' && mode !== 'worker') {
     throw new Error('Invalid EXECUTION_MODE');
