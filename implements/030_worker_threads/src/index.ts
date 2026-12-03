@@ -13,6 +13,8 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
+import * as dotenv from 'dotenv'
+dotenv.config()
 
 import { Executor } from './executor.mjs';
 import { Metrics } from './metrics.mjs';
@@ -64,7 +66,9 @@ async function main() {
         break;
 
       case '/metrics':
-        res.end(JSON.stringify(metrics.collect()));
+        const metricsReady = metrics.collect()
+        console.table(metricsReady)
+        res.end(JSON.stringify(metricsReady));
         break;
 
       case '/analytics':
@@ -99,7 +103,7 @@ async function main() {
   });
 
   server.listen(port, () => {
-    console.log({
+    console.table({
       port,
       mode,
       workerCount: mode === 'worker' ? workerCount : 0,
